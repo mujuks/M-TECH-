@@ -1,8 +1,9 @@
-import { useEffect, useRef } from 'react';
+import { useRef } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { X, ArrowUpRight, ImageOff } from 'lucide-react';
 import type { PortfolioItem } from '../data/portfolio';
 import { portfolioDemoNote } from '../data/portfolio';
+import { useDialog } from '../hooks/useDialog';
 import { ProjectMockup } from './ProjectMockup';
 
 type ProjectModalProps = {
@@ -12,49 +13,9 @@ type ProjectModalProps = {
 
 export function ProjectModal({ item, onClose }: ProjectModalProps) {
   const reduce = useReducedMotion();
-  const closeRef = useRef<HTMLButtonElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
-    if (!item) return;
-
-    const previous = document.activeElement as HTMLElement | null;
-    closeRef.current?.focus();
-
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
-        event.preventDefault();
-        onClose();
-        return;
-      }
-      if (event.key !== 'Tab' || !panelRef.current) return;
-
-      const focusable = panelRef.current.querySelectorAll<HTMLElement>(
-        'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])',
-      );
-      if (focusable.length === 0) return;
-
-      const first = focusable[0];
-      const last = focusable[focusable.length - 1];
-      if (event.shiftKey && document.activeElement === first) {
-        event.preventDefault();
-        last.focus();
-      } else if (!event.shiftKey && document.activeElement === last) {
-        event.preventDefault();
-        first.focus();
-      }
-    };
-
-    document.addEventListener('keydown', onKeyDown);
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-
-    return () => {
-      document.removeEventListener('keydown', onKeyDown);
-      document.body.style.overflow = previousOverflow;
-      previous?.focus?.();
-    };
-  }, [item, onClose]);
+  useDialog(item !== null, onClose, panelRef);
 
   return (
     <AnimatePresence>
@@ -86,7 +47,6 @@ export function ProjectModal({ item, onClose }: ProjectModalProps) {
             className="relative max-h-[90vh] w-full max-w-3xl overflow-y-auto rounded-[28px] border border-navy/10 bg-white shadow-[0_40px_100px_-40px_rgb(6_21_46_/_0.7)]"
           >
             <button
-              ref={closeRef}
               type="button"
               onClick={onClose}
               aria-label="Close"

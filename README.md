@@ -19,7 +19,7 @@ photography and insurance.
 
 | Path | Page | Navbar active item |
 | --- | --- | --- |
-| `/` | Home — hero, deliver strip, why us, process | Home |
+| `/` | Home — hero, deliver strip, why us, testimonials, process | Home |
 | `/about` | About — mission, vision, values | About Us |
 | `/services` | Services — the five offerings | Services |
 | `/classes` | Classes & training — three classes | Classes |
@@ -66,6 +66,7 @@ need to touch components.
 | `src/data/portfolio.ts` | Portfolio categories and projects (title, category, description, image, link) |
 | `src/data/process.ts` | The four process steps |
 | `src/data/values.ts` | Mission, vision, values pills, “Why work with us” cards |
+| `src/data/testimonials.ts` | Home testimonials (quote, name, role, service, rating) |
 
 ### Phone & WhatsApp numbers
 
@@ -176,13 +177,14 @@ src/
                 ContactForm, WhatsAppButton, BackToTop, Logo, RouteEffects
   data/         All editable content (typed)
   sections/     Hero, DeliverStrip, Services, Classes, About, Portfolio,
-                Pricing, Why, Process, Contact (composition blocks, reused
-                by pages)
+                Pricing, Why, Testimonials, Process, Contact (composition
+                blocks, reused by pages)
   pages/        HomePage, AboutPage, ServicesPage, ClassesPage,
                 PortfolioPage, PricingPage, ContactPage, QuotePage,
                 NotFoundPage
   lib/          quote.ts — quote generation, PDF rendering, share/download
-                and e-mail delivery
+                and e-mail delivery · ids.ts — shared reference-id helper
+  hooks/        useDialog.ts — shared modal focus trap, scroll lock, Escape
   App.tsx       BrowserRouter, route table, shared layout
 ```
 
@@ -200,6 +202,8 @@ src/
    it)
 7. **Real portfolio work** — replace the six demo entries in `portfolio.ts`
    (screenshots can go in `public/projects/`)
+8. **Real testimonials** — replace the six sample entries in `testimonials.ts`
+   with approved client feedback
 8. **Logo / poster asset** — the site uses a generated diamond wordmark and the
    favicon in `public/favicon.svg`; drop in the official logo when available
 9. **Phone country code** — confirm `+254` is correct for both numbers

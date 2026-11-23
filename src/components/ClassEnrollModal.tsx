@@ -2,7 +2,14 @@ import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { ArrowRight, Clock, ShoppingCart, X } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
-import { formatKes, type ClassCourse, type ClassUnit } from '../data/classes';
+import {
+  ENROLL_STORAGE_KEY,
+  formatKes,
+  type ClassCourse,
+  type ClassUnit,
+  type EnrollPayload,
+} from '../data/classes';
+import { useDialog } from '../hooks/useDialog';
 import { Button } from './Button';
 
 type ClassEnrollModalProps = {
@@ -17,55 +24,15 @@ type ClassEnrollModalProps = {
 export function ClassEnrollModal({ course, onClose }: ClassEnrollModalProps) {
   const reduce = useReducedMotion();
   const navigate = useNavigate();
-  const closeRef = useRef<HTMLButtonElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
   const [selected, setSelected] = useState<string[]>([]);
+
+  useDialog(course !== null, onClose, panelRef);
 
   // Reset ticks whenever a different class opens.
   useEffect(() => {
     setSelected([]);
   }, [course]);
-
-  useEffect(() => {
-    if (!course) return;
-
-    const previous = document.activeElement as HTMLElement | null;
-    closeRef.current?.focus();
-
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
-        event.preventDefault();
-        onClose();
-        return;
-      }
-      if (event.key !== 'Tab' || !panelRef.current) return;
-
-      const focusable = panelRef.current.querySelectorAll<HTMLElement>(
-        'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])',
-      );
-      if (focusable.length === 0) return;
-
-      const first = focusable[0];
-      const last = focusable[focusable.length - 1];
-      if (event.shiftKey && document.activeElement === first) {
-        event.preventDefault();
-        last.focus();
-      } else if (!event.shiftKey && document.activeElement === last) {
-        event.preventDefault();
-        first.focus();
-      }
-    };
-
-    document.addEventListener('keydown', onKeyDown);
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-
-    return () => {
-      document.removeEventListener('keydown', onKeyDown);
-      document.body.style.overflow = previousOverflow;
-      previous?.focus?.();
-    };
-  }, [course, onClose]);
 
   if (!course) return null;
 
@@ -87,9 +54,9 @@ export function ClassEnrollModal({ course, onClose }: ClassEnrollModalProps) {
 
   const goToPayment = () => {
     if (!canPay) return;
-    const payload = { classId: course.id, units: selected };
+    const payload: EnrollPayload = { classId: course.id, units: selected };
     // Keep a copy so a refresh on /payment still works.
-    sessionStorage.setItem('mtech-enroll', JSON.stringify(payload));
+    sessionStorage.setItem(ENROLL_STORAGE_KEY, JSON.stringify(payload));
     onClose();
     navigate('/payment', { state: payload });
   };
@@ -144,7 +111,6 @@ export function ClassEnrollModal({ course, onClose }: ClassEnrollModalProps) {
                 </div>
               </div>
               <button
-                ref={closeRef}
                 type="button"
                 onClick={onClose}
                 aria-label="Close"

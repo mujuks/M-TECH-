@@ -7,7 +7,6 @@ type SectionHeadingProps = {
   /** Phrase inside `title` rendered in the accent colour. */
   highlight?: string;
   subtitle?: string;
-  align?: 'center' | 'left';
   tone?: 'light' | 'dark';
   id?: string;
 };
@@ -30,16 +29,14 @@ export function SectionHeading({
   title,
   highlight,
   subtitle,
-  align = 'center',
   tone = 'light',
   id,
 }: SectionHeadingProps) {
-  const isCenter = align === 'center';
   const dark = tone === 'dark';
   const accentClass = dark ? 'text-amber' : 'text-action';
 
   return (
-    <Reveal className={`max-w-3xl ${isCenter ? 'mx-auto text-center' : ''}`}>
+    <Reveal className="max-w-3xl mx-auto text-center">
       {eyebrow && (
         <p className={`eyebrow ${dark ? 'text-amber/90' : 'text-amber-dark'}`}>{eyebrow}</p>
       )}

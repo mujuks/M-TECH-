@@ -285,3 +285,12 @@ export function findClassById(id: string): ClassCourse | undefined {
 export function formatKes(amount: number): string {
   return `KES ${amount.toLocaleString('en-KE')}`;
 }
+
+/** Selection passed from the enroll modal to the payment page. */
+export type EnrollPayload = { classId: string; units: string[] };
+
+/**
+ * sessionStorage key that keeps a copy of the selection so a refresh on
+ * /payment still works after the modal has closed.
+ */
+export const ENROLL_STORAGE_KEY = 'mtech-enroll';

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import {
   AlertCircle,
@@ -11,24 +11,25 @@ import {
 import { SectionHeading } from '../components/SectionHeading';
 import { Reveal } from '../components/Reveal';
 import {
+  ENROLL_STORAGE_KEY,
   findClassById,
   formatKes,
   type ClassCourse,
   type ClassUnit,
+  type EnrollPayload,
 } from '../data/classes';
 import { siteConfig, whatsappLink } from '../data/siteConfig';
+import { makeRef } from '../lib/ids';
 
-type EnrollState = { classId: string; units: string[] };
-
-function readEnrollState(location: { state: unknown }): EnrollState | null {
-  const fromNav = location.state as EnrollState | null;
+function readEnrollState(location: { state: unknown }): EnrollPayload | null {
+  const fromNav = location.state as EnrollPayload | null;
   if (fromNav?.classId && Array.isArray(fromNav.units) && fromNav.units.length > 0) {
     return fromNav;
   }
   try {
-    const raw = sessionStorage.getItem('mtech-enroll');
+    const raw = sessionStorage.getItem(ENROLL_STORAGE_KEY);
     if (!raw) return null;
-    const parsed = JSON.parse(raw) as EnrollState;
+    const parsed = JSON.parse(raw) as EnrollPayload;
     if (parsed?.classId && Array.isArray(parsed.units) && parsed.units.length > 0) {
       return parsed;
     }
@@ -36,15 +37,6 @@ function readEnrollState(location: { state: unknown }): EnrollState | null {
     /* ignore corrupt storage */
   }
   return null;
-}
-
-function makePayRef(): string {
-  const d = new Date();
-  const y = String(d.getFullYear()).slice(2);
-  const m = String(d.getMonth() + 1).padStart(2, '0');
-  const day = String(d.getDate()).padStart(2, '0');
-  const rand = Math.random().toString(36).slice(2, 6).toUpperCase();
-  return `MT-PAY-${y}${m}${day}-${rand}`;
 }
 
 /**
@@ -64,17 +56,10 @@ export function PaymentPage() {
 
   const total = units.reduce((sum, u) => sum + u.amount, 0);
 
-  const [payRef] = useState(() => makePayRef());
+  const [payRef] = useState(() => makeRef('MT-PAY'));
   const [phone, setPhone] = useState('');
   const [phoneError, setPhoneError] = useState('');
   const [step, setStep] = useState<'form' | 'instructions'>('form');
-
-  // Clear a previous enrollment only when leaving with a completed hand-off.
-  useEffect(() => {
-    if (!enroll || !course) {
-      // Nothing to pay for — nudge back to classes.
-    }
-  }, [enroll, course]);
 
   if (!enroll || !course || units.length === 0 || total <= 0) {
     return (

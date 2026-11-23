@@ -1,7 +1,7 @@
 import type { ButtonHTMLAttributes, ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 
-export type ButtonVariant = 'amber' | 'blue' | 'glass' | 'light';
+type ButtonVariant = 'amber' | 'blue' | 'glass';
 
 type CommonProps = {
   children: ReactNode;
@@ -19,8 +19,6 @@ const variants: Record<ButtonVariant, string> = {
   blue: 'bg-action text-white shadow-[0_14px_36px_-14px_rgb(10_108_224_/_0.85)] hover:-translate-y-0.5 hover:bg-action-dark',
   glass:
     'border border-white/35 bg-white/10 text-white backdrop-blur-md hover:-translate-y-0.5 hover:border-white/60 hover:bg-white/20',
-  light:
-    'bg-white text-navy shadow-[0_14px_36px_-16px_rgb(0_0_0_/_0.4)] hover:-translate-y-0.5 hover:bg-ice',
 };
 
 type ButtonProps = CommonProps &

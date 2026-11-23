@@ -1,6 +1,7 @@
 import { pricingGroups } from '../data/pricing';
 import { classes } from '../data/classes';
 import { siteConfig } from '../data/siteConfig';
+import { makeRef } from './ids';
 
 export type QuoteLine = { item: string; price: string };
 
@@ -41,14 +42,6 @@ const DATE_FMT = new Intl.DateTimeFormat('en-GB', {
   year: 'numeric',
 });
 
-function makeRef(date: Date): string {
-  const y = String(date.getFullYear()).slice(2);
-  const m = String(date.getMonth() + 1).padStart(2, '0');
-  const d = String(date.getDate()).padStart(2, '0');
-  const rand = Math.random().toString(36).slice(2, 6).toUpperCase();
-  return `MT-${y}${m}${d}-${rand}`;
-}
-
 function findCourse(service: string) {
   return classes.find((c) => c.serviceValue === service);
 }
@@ -83,7 +76,7 @@ export function buildQuote(input: QuoteInput, selected: string[]): Quote {
   const lines = getQuoteLines(input.service).filter((line) => picked.has(line.item));
 
   return {
-    ref: makeRef(issued),
+    ref: makeRef('MT', issued),
     issued: DATE_FMT.format(issued),
     validUntil: DATE_FMT.format(validUntil),
     client: {
@@ -127,24 +120,6 @@ export function quoteToText(quote: Quote): string {
   );
 
   return parts.join('\n');
-}
-
-/** Normalises a phone number to international digits for wa.me (no "+"). */
-export function normalizeWaPhone(raw: string): string {
-  const digits = raw.replace(/\D/g, '');
-  if (digits.startsWith('254')) return digits;
-  if (digits.startsWith('0')) return `254${digits.slice(1)}`;
-  if (digits.length === 9) return `254${digits}`;
-  return digits;
-}
-
-/**
- * Opens the system share sheet with the quote **PDF attached** so the customer
- * can send the file to their own WhatsApp number or e-mail address.
- * Falls back to a download when the browser cannot share files.
- */
-export async function shareQuotePdfToCustomer(quote: Quote): Promise<DeliveryResult> {
-  return deliverQuotePdf(quote);
 }
 
 /** Strips anything the PDF base fonts cannot encode. */
@@ -515,17 +490,21 @@ function drawStamp(
   doc.text(pdfSafe(quote.issued.toUpperCase()), cx, cy + r * 0.54, { align: 'center' });
 }
 
-/** Saves the PDF to the user's device. */
-export async function downloadQuotePdf(quote: Quote): Promise<void> {
-  const blob = await quoteToPdf(quote);
+/** Saves a generated file to the user's device. */
+function saveBlob(blob: Blob, fileName: string): void {
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
-  a.download = fileNameFor(quote);
+  a.download = fileName;
   document.body.appendChild(a);
   a.click();
   a.remove();
   window.setTimeout(() => URL.revokeObjectURL(url), 4000);
+}
+
+/** Saves the PDF to the user's device. */
+export async function downloadQuotePdf(quote: Quote): Promise<void> {
+  saveBlob(await quoteToPdf(quote), fileNameFor(quote));
 }
 
 export type DeliveryResult = 'shared' | 'downloaded' | 'dismissed';
@@ -549,14 +528,7 @@ export async function deliverQuotePdf(quote: Quote): Promise<DeliveryResult> {
     }
   }
 
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = fileNameFor(quote);
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
-  window.setTimeout(() => URL.revokeObjectURL(url), 4000);
+  saveBlob(blob, fileNameFor(quote));
   return 'downloaded';
 }
 
