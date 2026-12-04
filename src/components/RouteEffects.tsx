@@ -11,6 +11,7 @@ const PAGE_TITLES: Record<string, string> = {
   '/contact': 'Contact Us | M-TECH',
   '/quote': 'Get a Quote | M-TECH',
   '/payment': 'Payment | M-TECH',
+  '/blog': 'Blog | M-TECH',
 };
 
 /**
@@ -21,7 +22,11 @@ export function RouteEffects() {
   const { pathname, hash } = useLocation();
 
   useLayoutEffect(() => {
-    document.title = PAGE_TITLES[pathname] ?? 'Page Not Found | M-TECH';
+    if (pathname.startsWith('/blog/')) {
+      document.title = 'Article | M-TECH Blog';
+    } else {
+      document.title = PAGE_TITLES[pathname] ?? 'Page Not Found | M-TECH';
+    }
 
     if (hash) {
       const target = document.getElementById(hash.slice(1));

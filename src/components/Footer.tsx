@@ -1,6 +1,7 @@
 import { Phone, ArrowUpRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { Logo } from './Logo';
+import { NewsletterForm } from './NewsletterForm';
 import { siteConfig, navLinks } from '../data/siteConfig';
 
 const serviceLinks = [
@@ -9,6 +10,8 @@ const serviceLinks = [
   { label: 'Branding', to: '/services' },
   { label: 'Custom Digital Solutions', to: '/services' },
 ];
+
+const quickLinks = [...navLinks, { label: 'Blog', to: '/blog' } as const];
 
 const socialGlyphs: Record<string, string> = {
   Facebook: 'f',
@@ -51,7 +54,7 @@ export function Footer() {
           <nav aria-label="Quick links" className="lg:col-span-2">
             <h3 className="eyebrow text-white">Quick Links</h3>
             <ul className="mt-5 space-y-3">
-              {navLinks.map((link) => (
+              {quickLinks.map((link) => (
                 <li key={link.label}>
                   <Link
                     to={link.to}
@@ -129,6 +132,19 @@ export function Footer() {
                   );
                 })}
               </div>
+          </div>
+        </div>
+
+        {/* Newsletter */}
+        <div className="mt-10 grid gap-6 border-t border-white/10 pt-10 lg:grid-cols-2 lg:items-center lg:gap-10">
+          <div>
+            <h3 className="eyebrow text-white">Newsletter</h3>
+            <p className="mt-3 max-w-md text-sm leading-relaxed text-ice/65">
+              Our latest news, articles, and resources — sent to your inbox.
+            </p>
+          </div>
+          <div className="lg:max-w-lg lg:justify-self-end lg:w-full">
+            <NewsletterForm />
           </div>
         </div>
 

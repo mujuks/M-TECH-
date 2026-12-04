@@ -19,14 +19,16 @@ photography and insurance.
 
 | Path | Page | Navbar active item |
 | --- | --- | --- |
-| `/` | Home — hero, deliver strip, why us, testimonials, process | Home |
-| `/about` | About — mission, vision, values | About Us |
+| `/` | Home — hero, deliver strip, services, partners, why us, success story, testimonials, stats, process, credentials, latest posts | Home |
+| `/about` | About — breadcrumbs, mission/vision/values, stats, why us | About Us |
 | `/services` | Services — the five offerings | Services |
 | `/classes` | Classes & training — three classes | Classes |
 | `/portfolio` | Portfolio — filterable project grid | Portfolio |
 | `/pricing` | Pricing catalogue | Pricing |
 | `/contact` | Contact — info card + WhatsApp form | Contact Us |
 | `/quote` | Instant quote generator | — |
+| `/blog` | Blog — article grid (sample posts) | — |
+| `/blog/:slug` | Blog post detail (unknown slug → 404) | — |
 | `*` | 404 — "This page took a wrong turn" | — |
 
 Each route sets its own `document.title` and resets scroll position on
@@ -59,7 +61,7 @@ need to touch components.
 
 | File | What it controls |
 | --- | --- |
-| `src/data/siteConfig.ts` | Brand lines, phone numbers, WhatsApp numbers, email, location, social links, nav labels |
+| `src/data/siteConfig.ts` | Brand lines, phone numbers, WhatsApp numbers, email, location, social links, nav labels, quote/newsletter endpoints |
 | `src/data/services.ts` | The five service cards + the “What we deliver” marquee tags |
 | `src/data/classes.ts` | The three classes (title, description, duration/schedule/format, price, WhatsApp banner text) |
 | `src/data/pricing.ts` | Every price row in the pricing catalogue |
@@ -67,6 +69,11 @@ need to touch components.
 | `src/data/process.ts` | The four process steps |
 | `src/data/values.ts` | Mission, vision, values pills, “Why work with us” cards |
 | `src/data/testimonials.ts` | Home testimonials (quote, name, role, service, rating) |
+| `src/data/partners.ts` | Homepage partner marquee tiles (placeholder names / optional logos) |
+| `src/data/stats.ts` | Stat counters — `[00]+` placeholders until real figures are confirmed |
+| `src/data/credentials.ts` | Trust & standards badges; `certificateUrl` empty = disabled link |
+| `src/data/successStory.ts` | Featured success story (sample) above the testimonials |
+| `src/data/posts.ts` | Blog posts for `/blog`, `/blog/:slug`, and the home teaser (`demo: true` shows a sample notice) |
 
 ### Phone & WhatsApp numbers
 
@@ -161,6 +168,20 @@ automatically on submit.
 Quote reference numbers are generated as `MT-YYMMDD-XXXX` and quotes are valid
 for 14 days.
 
+### Newsletter (footer)
+
+The footer newsletter form posts to `siteConfig.newsletterEndpoint` when set
+(same Formspree pattern as `quoteEmailEndpoint`). While it is empty the form
+shows an honest “not connected yet” message and never claims a subscription
+was saved.
+
+### Blog
+
+All articles live in `src/data/posts.ts`. Add an object to `posts` and it
+appears on `/blog` and the home “Latest news” section automatically; open it
+at `/blog/<slug>`. Entries with `demo: true` show a visible sample notice —
+flip it to `false` when the copy is real.
+
 ## Accessibility & motion
 
 - Skip-to-content link, semantic landmarks, visible focus states
@@ -174,14 +195,15 @@ for 14 days.
 ```
 src/
   components/   Navbar, Footer, Button, SectionHeading, Reveal, cards,
-                ContactForm, WhatsAppButton, BackToTop, Logo, RouteEffects
+                ContactForm, WhatsAppButton, BackToTop, Logo, RouteEffects,
+                Breadcrumbs, NewsletterForm, PostCard
   data/         All editable content (typed)
   sections/     Hero, DeliverStrip, Services, Classes, About, Portfolio,
-                Pricing, Why, Testimonials, Process, Contact (composition
-                blocks, reused by pages)
+                Pricing, Why, Testimonials, Process, Contact, Partners,
+                Stats, Credentials, SuccessStory, LatestPosts
   pages/        HomePage, AboutPage, ServicesPage, ClassesPage,
                 PortfolioPage, PricingPage, ContactPage, QuotePage,
-                NotFoundPage
+                BlogPage, BlogPostPage, NotFoundPage
   lib/          quote.ts — quote generation, PDF rendering, share/download
                 and e-mail delivery · ids.ts — shared reference-id helper
   hooks/        useDialog.ts — shared modal focus trap, scroll lock, Escape
@@ -207,3 +229,14 @@ src/
 8. **Logo / poster asset** — the site uses a generated diamond wordmark and the
    favicon in `public/favicon.svg`; drop in the official logo when available
 9. **Phone country code** — confirm `+254` is correct for both numbers
+10. **Stats figures** — replace `[00]+` placeholders in `stats.ts` with
+    confirmed numbers (numeric values animate; bracketed strings render as-is)
+11. **Partner logos** — replace the `Partner 01…` tiles in `partners.ts`;
+    optional `logo` paths point at files under `public/partners/`
+12. **Certificates** — set `certificateUrl` in `credentials.ts` when real
+    certificate files/URLs exist (empty keeps the link safely disabled)
+13. **Success story** — replace `successStory.ts` sample with an approved case
+14. **Blog posts** — replace the three sample entries in `posts.ts`; set
+    `demo: false` when publishing real copy
+15. **Newsletter endpoint** — `newsletterEndpoint` in `siteConfig.ts` to switch
+    the footer form on (optional; it degrades honestly without it)

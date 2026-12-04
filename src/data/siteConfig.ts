@@ -41,6 +41,16 @@ export const siteConfig = {
   quoteEmailEndpoint: '',
 
   /**
+   * OWNER: newsletter subscription endpoint.
+   *
+   * Paste a Formspree URL here (same pattern as `quoteEmailEndpoint`) and
+   * the footer newsletter form submits real subscriptions. While empty the
+   * form shows an honest "not connected yet" message and never claims an
+   * address was saved.
+   */
+  newsletterEndpoint: '',
+
+  /**
    * OWNER: class / unit payments.
    *
    * `mpesaPaybill` or `mpesaTill` — leave empty to hide M-Pesa details until
